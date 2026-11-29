@@ -1,4 +1,3 @@
-
 // Cocktail database
 
 let cocktails = [];
@@ -10,19 +9,9 @@ const searchBar = document.getElementById("search-bar");
 const noResults = document.getElementById("no-results");
 const details = document.getElementById("cocktail-details");
 
-// Load cocktails from JSON
+// Glass order
 
-async function loadCocktails() {
-    try {
-        const response = await fetch("./cocktails.json");
-
-        if (!response.ok) {
-            throw new Error("Unable to load cocktails");
-        }
-
-        cocktails = await response.json();
-
-        const glassOrder = [
+const glassOrder = [
     "Martini",
     "Nick & Nora",
     "Coupe",
@@ -32,17 +21,40 @@ async function loadCocktails() {
     "Champagne Flute"
 ];
 
-cocktails.sort((a, b) => {
-    const indexA = glassOrder.includes(a.glass)
-        ? glassOrder.indexOf(a.glass)
-        : glassOrder.length;
+// Load cocktails from JSON
 
-    const indexB = glassOrder.includes(b.glass)
-        ? glassOrder.indexOf(b.glass)
-        : glassOrder.length;
+async function loadCocktails() {
+    try {
 
-    return indexA - indexB || a.name.localeCompare(b.name);
-});
+        // Detect current page
+
+        const isSignaturePage =
+            window.location.pathname.endsWith("signature.html");
+
+        const response = await fetch(
+            isSignaturePage ? "./signature.json" : "./cocktails.json"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load cocktails");
+        }
+
+        cocktails = await response.json();
+
+        // Sort cocktails by glass type
+
+        cocktails.sort((a, b) => {
+
+            const indexA = glassOrder.includes(a.glass)
+                ? glassOrder.indexOf(a.glass)
+                : glassOrder.length;
+
+            const indexB = glassOrder.includes(b.glass)
+                ? glassOrder.indexOf(b.glass)
+                : glassOrder.length;
+
+            return indexA - indexB || a.name.localeCompare(b.name);
+        });
 
         displayCocktails(cocktails);
 
@@ -125,6 +137,7 @@ searchBar.addEventListener("input", () => {
         const searchableText = `
             ${cocktail.name}
             ${cocktail.category}
+            ${cocktail.glass || ""}
             ${cocktail.name === "Sour" ? "Whiskey Sour Amaretto Sour" : ""}
         `.toLowerCase();
 
@@ -143,7 +156,9 @@ document.getElementById("close-details").addEventListener("click", () => {
 // Close when clicking outside
 
 details.addEventListener("click", event => {
+
     if (event.target === details) {
+
         const rect = details.getBoundingClientRect();
 
         if (
